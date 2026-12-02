@@ -1,6 +1,6 @@
 ---
 title: "Adwekcja–dyfuzja zanieczyszczenia"
-author: "Imię Nazwisko"
+author: "Fryderyk Sadłocha"
 lang: pl
 format:
   pdf:
