@@ -1,0 +1,96 @@
+---
+title: "Adwekcja–dyfuzja zanieczyszczenia"
+author: "Imię Nazwisko"
+lang: pl
+format:
+  pdf:
+    documentclass: article
+    fontsize: 9pt
+    geometry:
+      - a4paper
+      - margin=1.2cm
+    include-in-header:
+      text: |
+        \usepackage{graphicx}
+        \usepackage{float}
+        \usepackage{microtype}
+        \setlength{\parindent}{0pt}
+        \setlength{\parskip}{2pt}
+        \setlength{\textfloatsep}{4pt}
+        \usepackage{caption}
+        \captionsetup{font=footnotesize,skip=1pt}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Cel i model
+
+Badam wpływ liczby Reynoldsa $Re=UL/\mu$ na rozchodzenie się zanieczyszczenia
+oraz zbieżność schematu MPDATA (PyMPDATA 1.7.3). Rozwiązuję
+$\partial_t c+U\partial_xc=\mu\nabla^2c$ w okresowym kwadracie $[0,1]^2$,
+z $L=\sigma_0=0{,}04$, źródłem w $(0{,}25;\,0{,}5)$ i czasem $T=0{,}1$;
+dla badania Re przyjmuję $\mu=U\sigma_0/Re$. Rozróżniam **zrzut**
+(jednorazowa masa $1$ w chwili $0$) i **emisję ciągłą** (jednostkowa masa na
+jednostkę czasu). Transport w obu przypadkach opisuje MPDATA z FCT.
+
+### Rozwiązania analityczne
+
+Wprowadzam $\sigma^2(s)=\sigma_0^2+2\mu s$ oraz funkcję Gaussa ze środkiem
+przesuwającym się z prędkością $U$,
+
+$$
+G(x,y;s)=\frac{1}{2\pi\sigma^2(s)}
+\exp\!\left(-\frac{(x-X_0-Us)^2+(y-Y_0)^2}{2\sigma^2(s)}\right).
+$$
+
+Obie odpowiedzi analityczne wyrażają się przez tę samą $G$:
+
+$$
+c_{\text{zrzut}}(x,y,t)=G(x,y;t),
+\qquad
+c_{\text{ciągła}}(x,y,t)=\int_0^t G(x,y;s)\,\mathrm{d}s .
+$$
+
+Masa zrzutu wynosi $1$, masa smugi rośnie liniowo ($=t$). W domenie okresowej
+$G$ zastępuję sumą po przesunięciach o wektor całkowity (w kodzie
+$k_x,k_y\in\{-5,\dots,5\}$), a całkę po czasie liczę trapezami z $64$ punktami
+(`model.analytic`, `model.analytic_continuous`). Jako miarę błędu używam
+punktowego błędu względnego $|c-c_{an}|/c_{an}$, maskowanego tam, gdzie
+$c_{an}<0{,}01\,\max c_{an}$ (na ogonach plamy błąd względny jest źle
+uwarunkowany). Wszystkie wykresy dotyczą chwili $T=0{,}1$.
+
+## Wyniki
+
+Rys. 1 (siatka $256\times256$): dla małych $Re$ dominuje dyfuzja i plama
+szybko się poszerza, dla dużych — adwekcja, więc kształt zmienia się słabiej,
+a błąd względny rośnie na stromych zboczach. Maksymalne błędy względne sięgają
+kilku procent, co potwierdza użyteczność pakietu.
+
+![Pole stężenia dla różnych $Re$ w chwili $T=0{,}1$ ($256\times256$).
+Góra: stężenie; dół: punktowy błąd względny $|c-c_{\text{zrzut}}|/c_{\text{zrzut}}$.](out/fig_re.pdf){width=98%}
+
+Rys. 2 pokazuje smugę ciągłą dla trzech prędkości przy $Re=1$
+(siatka $128\times128$). Liczba kroków rośnie z $U$ (ok. $330$, $660$, $1320$
+dla $U=0{,}5,\,1,\,2$), bo przy stałym $Re$ wzrost $U$ oznacza proporcjonalny
+wzrost $\mu$ i ostrzejszy warunek stabilności dyfuzji. Błąd względny względem
+$c_{\text{ciągła}}$ jest mały w obszarze istotnego stężenia.
+
+![Smuga ciągła przy $Re=1$ w chwili $T=0{,}1$ ($128\times128$). Góra: stężenie;
+dół: $|c-c_{\text{ciągła}}|/c_{\text{ciągła}}$.](out/fig_smoke.pdf){width=92%}
+
+## Zbieżność i wnioski
+
+Rys. 3 (dla $Re=10$) pokazuje rząd zbieżności bliski dwóm w przestrzeni i
+jedynce w czasie — zgodnie z jawnym całkowaniem członu dyfuzyjnego.
+Kontroluję zachowanie masy, dodatniość stężenia oraz błąd względem analityki;
+dla małych $Re$ warunek stabilności dyfuzji wymusza znacznie więcej kroków.
+
+![Zbieżność przestrzenna (lewo) i czasowa (prawo).](out/fig_conv.pdf){width=88%}
+
+**Wniosek:** liczba Reynoldsa określa względne znaczenie adwekcji i dyfuzji.
+Punktowy błąd względny jest wszędzie na tyle mały, że PyMPDATA można uznać za
+użyteczne narzędzie do jakościowego opisu transportu zanieczyszczenia. Zrzut
+daje przemieszczającą się i rozmywającą plamę, a źródło ciągłe — smugę
+podtrzymywaną przez komin.

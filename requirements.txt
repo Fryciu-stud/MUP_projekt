@@ -1,0 +1,5 @@
+PyMPDATA==1.7.3
+numpy
+matplotlib
+pillow
+pytest

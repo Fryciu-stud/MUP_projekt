@@ -1,0 +1,8 @@
+out/
+*.pdf
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+__pycache__/
+.pytest_cache/
